@@ -28,10 +28,19 @@ public class MobFilterListener implements Listener {
         // Remove all banned mobs from the loaded chunk
         Entity[] entities = event.getChunk().getEntities();
         for (Entity entity : entities) {
-            if (config.getBannedMobs().contains(entity.getType())) {
+            // Check if the entity type is banned
+            if (!config.getBannedMobs().contains(entity.getType())) {
+                continue;
+            }
+
+            // Schedule entity removal on the entity's region for Folia compatibility
+            // This works on both Paper and Folia
+            entity.getScheduler().run(plugin, (task) -> {
+                if (!entity.isValid()) return;
+
                 entity.remove();
                 plugin.getLogger().info("Removed " + entity.getType() + " from chunk in world " + worldName + ". Location: " + entity.getLocation());
-            }
+            }, null);
         }
     }
 
@@ -44,9 +53,11 @@ public class MobFilterListener implements Listener {
         }
 
         // Check if the entity type is banned
-        if (config.getBannedMobs().contains(event.getEntityType())) {
-            event.setCancelled(true);
-            plugin.getLogger().info("Prevented " + event.getEntityType() + " from spawning in world " + worldName + ". Location: " + event.getLocation());
+        if (!config.getBannedMobs().contains(event.getEntityType())) {
+            return;
         }
+
+        event.setCancelled(true);
+        plugin.getLogger().info("Prevented " + event.getEntityType() + " from spawning in world " + worldName + ". Location: " + event.getLocation());
     }
 }
