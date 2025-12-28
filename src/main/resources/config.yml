@@ -1,0 +1,8 @@
+# List of worlds where mob filtering should apply
+worlds:
+  - survival
+
+# List of mob types that should be removed in the configured worlds
+# Valid values: https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/entity/EntityType.html
+banned-mobs:
+  - WITHER
